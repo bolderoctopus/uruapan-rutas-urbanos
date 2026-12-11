@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -132,6 +133,23 @@ class RouteDAOTest {
 
         // Only #1 and #9 are near the second destination; #4 from the first search must be gone.
         assertEquals(9, second?.number)
+    }
+
+    @Test
+    fun `findBestEndPoint returns null when the only nearby stop is the start stop`() = runTest {
+        // Only #5 is near the destination, and it's also where the user boards.
+        // Its ride distance is NULL, so it's filtered out and no stop qualifies.
+        val best = dao.findBestEndPoint(loopId, 0.004, 0.0, startPoint = 5, distance = 0.0005)
+
+        assertNull(best)
+    }
+
+    @Test
+    fun `findBestStartPoint returns null when the only nearby stop is the end stop`() = runTest {
+        // Only #5 is near the origin, and it's also where the user gets off.
+        val best = dao.findBestStartPoint(loopId, 0.004, 0.0, endPoint = 5, distance = 0.0005)
+
+        assertNull(best)
     }
 
     @Test
