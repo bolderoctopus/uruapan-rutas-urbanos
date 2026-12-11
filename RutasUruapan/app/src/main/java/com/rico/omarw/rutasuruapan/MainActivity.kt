@@ -41,6 +41,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
@@ -83,10 +84,8 @@ import com.rico.omarw.rutasuruapan.databinding.ActivityMainBinding
 import com.rico.omarw.rutasuruapan.models.RouteModel
 import com.rico.omarw.rutasuruapan.models.ZoomLevel
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Runnable
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -122,7 +121,6 @@ class MainActivity :
     private var refreshStartTime: Long = 0
 
     private lateinit var startMarkerPosition: LatLng
-    private var uiScope = CoroutineScope(Dispatchers.Main)
     private var mapZoomLevel: Int = INITIAL_ZOOM.toInt()
 
     /**
@@ -231,11 +229,6 @@ class MainActivity :
         // If the map wasn't ready yet, keep the positions that are still waiting to be drawn
         outState.putParcelable(ORIGIN_POSITION_KEY, originMarker?.position ?: restoredOriginPosition)
         outState.putParcelable(DESTINATION_POSITION_KEY, destinationMarker?.position ?: restoredDestinationPosition)
-    }
-
-    override fun onDestroy() {
-        uiScope.cancel()
-        super.onDestroy()
     }
 
     private fun getSearchFragmentHeight(): Int {
@@ -427,7 +420,7 @@ class MainActivity :
     }
 
     override fun drawRouteResult(route: RouteModel) {
-        uiScope.launch {
+        lifecycleScope.launch {
             if (route.mainSegment != null) {
                 route.setVisibility(route.isDrawn.not())
             } else {
@@ -474,7 +467,7 @@ class MainActivity :
     }
 
     override fun drawRoute(route: RouteModel) {
-        uiScope.launch {
+        lifecycleScope.launch {
             if (route.polyline != null) {
                 route.setVisibility(route.isDrawn.not())
             } else {
