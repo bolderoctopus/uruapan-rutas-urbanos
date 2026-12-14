@@ -6,6 +6,9 @@ Las fechas de 1.5.x son las del commit que subió la versión.
 
 ## [Sin publicar]
 
+### Corregido
+- La dirección de un punto elegido en el mapa ya no se intenta escribir en la pantalla de búsqueda después de que esta se destruye.
+
 ## [1.5.5] - 2026-11-26
 
 ### Corregido
