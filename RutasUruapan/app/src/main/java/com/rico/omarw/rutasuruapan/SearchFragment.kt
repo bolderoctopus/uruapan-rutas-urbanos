@@ -36,6 +36,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 import kotlin.collections.ArrayList
 import kotlin.getValue
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -124,7 +125,8 @@ class SearchFragment : Fragment() {
                 val locationClient = LocationServices.getFusedLocationProviderClient(requireContext())
                 autoCompleteAdapter = AutoCompleteAdapter(
                     requireContext(),
-                    lifecycleScope,
+                    // The adapter belongs to this view; safe to use here because onCreateView returns a non-null view
+                    viewLifecycleOwner.lifecycleScope,
                     locationClient,
                     placesClient,
                     uruapanBounds,
@@ -327,7 +329,8 @@ class SearchFragment : Fragment() {
 
         if (!::geocoder.isInitialized) geocoder = Geocoder(requireContext(), Locale.getDefault())
 
-        lifecycleScope.launch {
+        // Tied to the view so the result can't be written to the binding after onDestroyView
+        viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val addresses: List<Address>? = withContext(Dispatchers.IO) {
                     geocoder.getFromLocation(
@@ -349,6 +352,8 @@ class SearchFragment : Fragment() {
                         )
                     }
                 }
+            } catch (cancellation: CancellationException) {
+                throw cancellation
             } catch (exception: java.lang.Exception) {
                 Log.e(TAG, "findPlaceByLatLng", exception)
             }
